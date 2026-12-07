@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDF0F4">
+<title>Douglas S. Bonafé</title>
+<meta name="description" content="QA Lead, AI Engineer and founder of SPERO. Test automation, CI/CD and AI reliability for teams in the US, Europe and Latin America.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EDF0F4;
+    --card: #F8F9FB;
+    --ink: #14213D;
+    --ink-soft: #4A5670;
+    --line: #C4CCD8;
+    --pending: #D3D9E3;
+    --run: #8FA3C7;
+    --pass: #2E7D5B;
+    --pass-soft: #CFE6DA;
+    --fail: #B23A48;
+    --focus: #3557D4;
+    --pad: 20px;
+  }
+  @media (min-width: 700px) { :root { --pad: 40px; } }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--pad); }
+
+  /* ---------- Hero suite: runs once on load ---------- */
+  .suite {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    gap: 3px;
+    padding-top: calc(20px + env(safe-area-inset-top));
+  }
+  .cell { aspect-ratio: 1; background: var(--pending); border-radius: 2px; transition: background-color 180ms ease; }
+  .cell.run  { background: var(--run); }
+  .cell.pass { background: var(--pass); }
+  .cell.fail { background: var(--fail); }
+  .status { margin-top: 8px; font-size: 0.8125rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+
+  header { text-align: center; padding-top: 44px; padding-bottom: 8px; }
+  h1 {
+    font-size: clamp(2.6rem, 11vw, 6rem);
+    font-weight: 760;
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .roles {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 0;
+    font-size: clamp(1rem, 3.6vw, 1.25rem);
+    font-weight: 520;
+    list-style: none;
+  }
+  .roles li + li::before { content: "|"; color: var(--line); padding: 0 0.6em; }
+
+  /* ---------- Cards ---------- */
+  main { padding-top: 36px; padding-bottom: 48px; }
+  .paths { display: grid; gap: 20px; }
+  @media (min-width: 980px) { .paths { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+
+  .path {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--ink);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    height: 156px;
+    border-bottom: 1px solid #DDE2EA;
+    background: #F1F3F7;
+    overflow: hidden;
+  }
+  .body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  .brand svg { width: 28px; height: 28px; fill: var(--ink); flex: none; }
+  .brand img { max-height: 32px; max-width: 160px; }
+  .brand .name { font-size: 0.9375rem; font-weight: 600; color: var(--ink-soft); }
+  .wordmark { font-weight: 800; font-stretch: 75%; font-size: 1.05rem; letter-spacing: 0.03em; border: 2px solid var(--ink); padding: 1px 8px; border-radius: 2px; }
+
+  .path h2 {
+    margin-top: 14px;
+    font-size: clamp(1.55rem, 6.4vw, 1.85rem);
+    font-weight: 680;
+    font-stretch: 84%;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .path .lead { margin-top: 10px; color: var(--ink-soft); text-wrap: pretty; }
+  .path ul { list-style: none; margin: 18px 0 24px; flex: 1; display: grid; gap: 10px; align-content: start; }
+  .path li { display: grid; grid-template-columns: 10px 1fr; column-gap: 12px; text-wrap: pretty; }
+  .path li::before { content: ""; width: 10px; height: 10px; margin-top: 0.5em; background: var(--pass); border-radius: 2px; }
+
+  .actions { display: grid; gap: 10px; }
+  @media (min-width: 420px) and (max-width: 979px) { .actions.two { grid-template-columns: 1fr auto; } }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 48px; padding: 0 18px;
+    border-radius: 4px;
+    font: inherit; font-weight: 620;
+    text-decoration: none;
+    color: var(--paper); background: var(--ink); border: 2px solid var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--pending); transition: background-color 150ms ease; }
+  .btn:hover::before, .btn:focus-visible::before, .btn:active::before { background: #5FC38F; }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost::before { background: var(--line); }
+  .btn.ghost:hover::before, .btn.ghost:active::before { background: var(--pass); }
+  .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  footer { padding: 0 var(--pad) calc(28px + env(safe-area-inset-bottom)); font-size: 0.875rem; color: var(--ink-soft); text-align: center; }
+
+  /* ---------- Motion 1: time zone overlap ---------- */
+  .tz { position: absolute; inset: 18px 18px 16px; display: grid; grid-template-rows: repeat(3, 1fr); gap: 8px; }
+  .tz-band {
+    position: absolute; top: -6px; bottom: -6px;
+    left: calc(var(--l) * 1%); width: calc(var(--w) * 1%);
+    margin-left: 92px; /* label column */
+    background: var(--pass-soft); border-radius: 3px;
+    opacity: 0; transition: opacity 600ms ease 1300ms;
+  }
+  .tz-row { position: relative; display: grid; grid-template-columns: 92px 1fr; align-items: center; z-index: 1; }
+  .tz-row span { font-size: 0.8125rem; color: var(--ink-soft); }
+  .tz-track { position: relative; height: 12px; background: #E3E7EE; border-radius: 3px; }
+  .tz-bar {
+    position: absolute; top: 0; bottom: 0;
+    left: calc(var(--l) * 1%); width: calc(var(--w) * 1%);
+    background: var(--ink); border-radius: 3px;
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform 700ms cubic-bezier(.2,.7,.2,1);
+  }
+  .tz-row.me .tz-bar { background: var(--pass); }
+  .tz-row:nth-child(2) .tz-bar { transition-delay: 150ms; }
+  .tz-row:nth-child(3) .tz-bar { transition-delay: 300ms; }
+  .tz-row:nth-child(4) .tz-bar { transition-delay: 550ms; }
+  .play .tz-bar { transform: scaleX(1); }
+  .play .tz-band { opacity: 1; }
+  .tz-band { width: calc((100% - 92px) * var(--w) / 100); left: calc((100% - 92px) * var(--l) / 100); }
+
+  /* ---------- Motion 2: quality gate ---------- */
+  .gate { position: absolute; inset: 0; }
+  .gate .track { position: absolute; left: 18px; right: 18px; top: 50%; height: 2px; background: var(--line); }
+  .gate .bar {
+    position: absolute; top: 24px; bottom: 24px; left: 60%;
+    width: 6px; margin-left: -3px; background: var(--ink); border-radius: 2px;
+  }
+  .gate .tag { position: absolute; left: 60%; bottom: 6px; transform: translateX(-50%); font-size: 0.75rem; color: var(--ink-soft); white-space: nowrap; }
+  .commit {
+    position: absolute; top: 50%; left: -20px;
+    width: 14px; height: 14px; margin-top: -7px;
+    border-radius: 2px; background: var(--run);
+    opacity: 0;
+  }
+  .play .commit.ok  { animation: ship 4.8s linear infinite; animation-delay: var(--d); }
+  .play .commit.bad { animation: stop 4.8s linear infinite; animation-delay: var(--d); }
+  @keyframes ship {
+    0%   { left: -4%;  opacity: 0; background: var(--run); }
+    6%   { opacity: 1; }
+    50%  { left: 56%;  background: var(--run); }
+    56%  { left: 60%;  background: var(--pass); }
+    92%  { left: 100%; opacity: 1; background: var(--pass); }
+    100% { left: 104%; opacity: 0; background: var(--pass); }
+  }
+  @keyframes stop {
+    0%   { left: -4%;  opacity: 0; background: var(--run); transform: translateX(0); }
+    6%   { opacity: 1; }
+    50%  { left: 55%;  background: var(--run); transform: translateX(0); }
+    54%  { left: 55%;  background: var(--fail); transform: translateX(-5px); }
+    58%  { transform: translateX(4px); }
+    62%  { transform: translateX(-2px); }
+    66%  { transform: translateX(0); opacity: 1; }
+    86%  { left: 55%; opacity: 0; background: var(--fail); }
+    100% { left: 55%; opacity: 0; }
+  }
+
+  /* ---------- Motion 3: sales agent chat ---------- */
+  .chat { position: absolute; inset: 12px 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+  .msg {
+    max-width: 80%;
+    padding: 6px 11px;
+    border-radius: 12px;
+    font-size: 0.8125rem; line-height: 1.35;
+    opacity: 0; transform: translateY(6px);
+  }
+  .msg.in  { align-self: flex-start; background: #FFFFFF; border: 1px solid #DDE2EA; border-bottom-left-radius: 3px; }
+  .msg.out { align-self: flex-end; background: var(--pass); color: #fff; border-bottom-right-radius: 3px; }
+  .typing { align-self: flex-end; display: flex; gap: 4px; padding: 8px 11px; background: var(--pass-soft); border-radius: 12px; opacity: 0; }
+  .typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--pass); animation: dot 900ms infinite; }
+  .typing i:nth-child(2) { animation-delay: 150ms; }
+  .typing i:nth-child(3) { animation-delay: 300ms; }
+  @keyframes dot { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+  .play .m1 { animation: m1 9s ease infinite; }
+  .play .ty { animation: ty 9s ease infinite; }
+  .play .m2 { animation: m2 9s ease infinite; }
+  .play .m3 { animation: m3 9s ease infinite; }
+  @keyframes m1 { 0%,4% {opacity:0;transform:translateY(6px)} 8%,88% {opacity:1;transform:none} 96%,100% {opacity:0} }
+  @keyframes ty { 0%,14% {opacity:0; display:flex} 16%,30% {opacity:1} 32%,100% {opacity:0; height:0; padding:0; margin-top:-6px} }
+  @keyframes m2 { 0%,32% {opacity:0;transform:translateY(6px)} 36%,88% {opacity:1;transform:none} 96%,100% {opacity:0} }
+  @keyframes m3 { 0%,54% {opacity:0;transform:translateY(6px)} 58%,88% {opacity:1;transform:none} 96%,100% {opacity:0} }
+
+  /* Reduced motion: final frames, no movement */
+  @media (prefers-reduced-motion: reduce) {
+    .tz-bar { transform: none; transition: none; }
+    .tz-band { opacity: 1; transition: none; }
+    .commit { display: none; }
+    .commit.still { display: block; opacity: 1; animation: none !important; }
+    .msg, .typing { animation: none !important; }
+    .msg { opacity: 1; transform: none; }
+    .typing { display: none; }
+  }
+  .commit.still { display: none; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="suite" id="suite" aria-hidden="true"></div>
+  <p class="status" id="status" aria-hidden="true"></p>
+</div>
+
+<header class="wrap">
+  <h1>Douglas S. Bonafé</h1>
+  <ul class="roles">
+    <li>QA Lead</li>
+    <li>AI Engineer</li>
+    <li>Founder @ SPERO</li>
+  </ul>
+</header>
+
+<main class="wrap">
+  <div class="paths">
+
+    <!-- 1. Recruiters -->
+    <section class="path" aria-labelledby="p1">
+      <div class="stage" aria-hidden="true">
+        <div class="tz">
+          <div class="tz-band" style="--l:44;--w:28"></div>
+          <div class="tz-row"><span>US Eastern</span><div class="tz-track"><div class="tz-bar" style="--l:28;--w:44"></div></div></div>
+          <div class="tz-row"><span>US Pacific</span><div class="tz-track"><div class="tz-bar" style="--l:44;--w:44"></div></div></div>
+          <div class="tz-row me"><span>Me</span><div class="tz-track"><div class="tz-bar" style="--l:17;--w:67"></div></div></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="brand">
+          <svg viewBox="0 0 16 16" role="img" aria-label="GitHub"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span class="name">For hiring teams</span>
+        </div>
+        <h2 id="p1">Hire me as an engineer</h2>
+        <p class="lead">Staff SDET and QA Architect with 16 years in test automation, CI/CD and quality strategy.</p>
+        <ul>
+          <li>Full-time, part-time or contract</li>
+          <li>100% remote</li>
+          <li>Overlap with US Eastern and Pacific hours</li>
+        </ul>
+        <div class="actions two">
+          <a class="btn" href="https://www.linkedin.com/in/brdouglasbonafe" rel="noopener">See my experience</a>
+          <a class="btn ghost" href="https://github.com/douglasbonafe" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SPERO Engineering -->
+    <section class="path" aria-labelledby="p2">
+      <div class="stage" aria-hidden="true">
+        <div class="gate">
+          <div class="track"></div>
+          <div class="bar"></div>
+          <span class="tag">quality gate</span>
+          <i class="commit ok"  style="--d:0s"></i>
+          <i class="commit ok"  style="--d:0.8s"></i>
+          <i class="commit bad" style="--d:1.6s"></i>
+          <i class="commit ok"  style="--d:2.4s"></i>
+          <i class="commit ok"  style="--d:3.2s"></i>
+          <i class="commit bad" style="--d:4.0s"></i>
+          <i class="commit still" style="left:30%;background:var(--run)"></i>
+          <i class="commit still" style="left:80%;background:var(--pass)"></i>
+        </div>
+      </div>
+      <div class="body">
+        <div class="brand">
+          <!-- Coloque spero-engineering.png na mesma pasta para mostrar o logo -->
+          <img src="spero-engineering.png" alt="SPERO Engineering"
+               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wordmark',textContent:'SPERO'}))">
+          <span class="name">Engineering</span>
+        </div>
+        <h2 id="p2">QA and AI reliability for your team</h2>
+        <p class="lead">Bad releases stop at the gate. Good ones ship faster.</p>
+        <ul>
+          <li>Test automation for web, API and mobile</li>
+          <li>CI/CD quality gates</li>
+          <li>LLM evals and regression testing for AI features</li>
+          <li>Corporate training on test automation and AI</li>
+        </ul>
+        <div class="actions">
+          <a class="btn" href="https://speroeng.com.br" rel="noopener">Book a call</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SPERO Digital -->
+    <section class="path" aria-labelledby="p3" lang="es">
+      <div class="stage" aria-hidden="true">
+        <div class="chat">
+          <p class="msg in m1">Hola, ¿tienen stock del modelo X?</p>
+          <div class="typing ty"><i></i><i></i><i></i></div>
+          <p class="msg out m2">¡Sí! Quedan 3 unidades. ¿Te reservo una?</p>
+          <p class="msg in m3">Sí, por favor</p>
+        </div>
+      </div>
+      <div class="body">
+        <div class="brand">
+          <!-- Coloque spero-digital.png na mesma pasta para mostrar o logo -->
+          <img src="spero-digital.png" alt="SPERO Digital"
+               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wordmark',textContent:'SPERO'}))">
+          <span class="name">Digital</span>
+        </div>
+        <h2 id="p3">Agentes de IA para tu negocio</h2>
+        <p class="lead">Tu equipo de ventas atiende a toda hora, sin perder ningún cliente.</p>
+        <ul>
+          <li>Agentes de venta en WhatsApp, 24/7</li>
+          <li>CRM y automatización comercial</li>
+          <li>Integración con tu ERP e inventario</li>
+          <li>Prueba de concepto en 15 días</li>
+        </ul>
+        <div class="actions">
+          <a class="btn" href="https://sperodigital.com.br" rel="noopener">Conoce SPERO Digital</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>Douglas S. Bonafé, São Paulo Area, Brazil</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Card motions start when each card scrolls into view */
+  var stages = document.querySelectorAll('.stage');
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.4 });
+    stages.forEach(function (s) { io.observe(s); });
+  } else {
+    stages.forEach(function (s) { s.classList.add('play'); });
+  }
+
+  /* Hero suite: one run, failures re-run and pass */
+  var suite = document.getElementById('suite');
+  var status = document.getElementById('status');
+  var mobile = window.matchMedia('(max-width: 640px)').matches;
+  var cols = mobile ? 20 : 40, rows = mobile ? 3 : 4, total = cols * rows;
+  suite.style.setProperty('--cols', cols);
+
+  var cells = [];
+  for (var i = 0; i < total; i++) {
+    var c = document.createElement('div');
+    c.className = 'cell';
+    suite.appendChild(c);
+    cells.push(c);
+  }
+  if (reduce) {
+    cells.forEach(function (c) { c.classList.add('pass'); });
+    status.textContent = total + ' passed';
+    return;
+  }
+
+  var seed = 7;
+  function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  var fails = {};
+  for (var k = 0; k < total; k++) { if (rand() < 0.05) fails[k] = true; }
+  var failIdx = Object.keys(fails).map(Number);
+
+  var passed = 0, failed = 0;
+  function show() { status.textContent = passed + ' passed' + (failed ? ', ' + failed + ' failed' : ''); }
+
+  var step = 1600 / cols;
+  for (var col = 0; col < cols; col++) {
+    (function (col) {
+      setTimeout(function () {
+        for (var r = 0; r < rows; r++) {
+          (function (idx) {
+            cells[idx].classList.add('run');
+            setTimeout(function () {
+              cells[idx].classList.remove('run');
+              if (fails[idx]) { cells[idx].classList.add('fail'); failed++; }
+              else { cells[idx].classList.add('pass'); passed++; }
+              show();
+            }, 160);
+          })(r * cols + col);
+        }
+      }, 300 + col * step);
+    })(col);
+  }
+  setTimeout(function () {
+    failIdx.forEach(function (idx, n) {
+      setTimeout(function () {
+        cells[idx].classList.remove('fail');
+        cells[idx].classList.add('run');
+        setTimeout(function () {
+          cells[idx].classList.remove('run');
+          cells[idx].classList.add('pass');
+          failed--; passed++;
+          show();
+        }, 220);
+      }, n * 90);
+    });
+  }, 300 + cols * step + 700);
+})();
+</script>
+</body>
+</html>
